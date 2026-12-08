@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { BillItem } from "@prisma/client";
+import type { BillItem } from "@/generated/prisma/client";
 
 // used for row actions
 const billSchema = z.object({

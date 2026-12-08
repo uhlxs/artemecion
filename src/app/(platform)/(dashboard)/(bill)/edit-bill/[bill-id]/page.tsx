@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { Separator } from "@/components/ui/separator";
 import { db } from "@/server/db";
+import { requireSession } from "@/server/session";
 
 import { EditBillForm } from "./edit-bill-form";
 
@@ -13,9 +14,11 @@ interface EditBillPageProps {
 
 const EditBillPage = async (props: EditBillPageProps) => {
   const params = await props.params;
+  const session = await requireSession();
   const bill = await db.billItem.findUnique({
     where: {
       id: params["bill-id"],
+      userId: session.user.id,
     },
   });
 

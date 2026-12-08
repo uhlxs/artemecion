@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   title: "Artemecion",
   description: "Save your bills like the moogles would",
   icons: [{ rel: "icon", url: "/favicon.ico" }],
+  // The app has its own dark mode; this stops the Dark Reader extension from
+  // rewriting inline styles before hydration, which React reports as a mismatch.
+  other: { "darkreader-lock": "true" },
 };
 
 export default function RootLayout({

@@ -1,5 +1,6 @@
-import { type Prisma } from "@prisma/client";
 import { z } from "zod";
+
+import type { Prisma } from "@/generated/prisma/client";
 
 export const CreateBill = z.object({
   name: z.string({}).min(1, "Name must have at least one character"),

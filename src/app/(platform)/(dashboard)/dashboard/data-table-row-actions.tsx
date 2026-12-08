@@ -1,14 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DotsHorizontalIcon } from "@radix-ui/react-icons";
 import { type Row } from "@tanstack/react-table";
+import { toast } from "@ui-sdk/react/toast";
 import { useAction } from "next-safe-action/hooks";
-import { toast } from "sonner";
 
 import { deleteBillAction } from "@/actions/delete-bill";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useOS } from "@/hooks/useOS";
+import { cn } from "@/lib/utils";
 
 import { DeleteDialog } from "./delete-dialog";
 import { billSchema } from "./schema";
@@ -68,14 +70,14 @@ export function DataTableRowActions<TData>({
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            className="data-[state=open]:bg-muted flex h-8 w-8 p-0"
-          >
-            <DotsHorizontalIcon className="h-4 w-4" />
-            <span className="sr-only">Open menu</span>
-          </Button>
+        <DropdownMenuTrigger
+          aria-label="Open menu"
+          className={cn(
+            buttonVariants({ variant: "ghost" }),
+            "data-open:bg-muted flex h-8 w-8 p-0",
+          )}
+        >
+          <DotsHorizontalIcon className="h-4 w-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"
@@ -83,7 +85,7 @@ export function DataTableRowActions<TData>({
           onKeyDown={onKeyDown}
         >
           <DropdownMenuItem
-            onClick={() => router.push(`/edit-bill/${bill.id}`)}
+            onSelect={() => router.push(`/edit-bill/${bill.id}`)}
           >
             Edit
             {os === "MacOS" && <DropdownMenuShortcut>⌘E</DropdownMenuShortcut>}
@@ -93,7 +95,7 @@ export function DataTableRowActions<TData>({
           </DropdownMenuItem>
           <DropdownMenuSeparator />
 
-          <DropdownMenuItem disabled={isPending} onClick={() => setOpen(true)}>
+          <DropdownMenuItem disabled={isPending} onSelect={() => setOpen(true)}>
             Delete
             {os === "MacOS" && <DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>}
             {os === "Windows" && (

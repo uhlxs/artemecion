@@ -20,21 +20,17 @@ export default function HomePage() {
           <Button
             size="lg"
             variant="outline"
-            asChild
             className="inline-flex w-full items-center justify-center"
+            render={<Link href="/sign-in" className="w-full" />}
           >
-            <Link href="/sign-in" className="w-full">
-              Sign in
-            </Link>
+            Sign in
           </Button>
           <Button
             size="lg"
-            asChild
             className="inline-flex w-full items-center justify-center"
+            render={<Link href="/sign-up" className="w-full" />}
           >
-            <Link href="/sign-up" className="w-full">
-              Get started
-            </Link>
+            Get started
           </Button>
         </div>
       </div>

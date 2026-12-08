@@ -2,32 +2,96 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-    provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
-    provider = "postgresql"
-    url      = env("DATABASE_URL")
+  provider = "postgresql"
 }
 
 enum BillItemType {
-    OneTime
-    Recurring
+  OneTime
+  Recurring
 
-    @@map("artemecion_bill_item_type")
+  @@map("artemecion_bill_item_type")
 }
 
 model BillItem {
-    id        String       @id @default(cuid())
-    name      String
-    amount    Float
-    type      BillItemType
-    userId    String
-    url       String
-    billDate  DateTime
-    createdAt DateTime     @default(now())
-    updatedAt DateTime     @updatedAt
+  id        String       @id @default(cuid())
+  name      String
+  amount    Float
+  type      BillItemType
+  userId    String
+  url       String
+  billDate  DateTime
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
 
-    @@index([userId])
-    @@map("artemecion_bill_item")
+  @@index([userId])
+  @@map("artemecion_bill_item")
+}
+
+// better-auth models (generated with: npx auth@latest generate)
+model User {
+  id            String    @id
+  name          String
+  email         String
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+
+  @@unique([email])
+  @@map("artemecion_user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("artemecion_session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("artemecion_account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("artemecion_verification")
 }

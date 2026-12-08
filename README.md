@@ -11,9 +11,11 @@
 
 # Stack
 
-- [T3 Stack](https://create.t3.gg/)
-- [Neon](https://neon.tech/home)
-- [React Hook Form](https://react-hook-form.com/)
+- [Next.js 16](https://nextjs.org/) (App Router, Turbopack)
+- [better-auth](https://better-auth.com/) for authentication
+- [Prisma 7](https://www.prisma.io/) + [Neon](https://neon.tech/home) Postgres
+- [ui-sdk](https://ui-sdk.dev/) components with [shadcn/ui](https://ui.shadcn.com/) styling and Tailwind CSS 4
+- [React Hook Form](https://react-hook-form.com/) + [next-safe-action](https://next-safe-action.dev/)
 
 # Showcase
 
@@ -23,7 +25,7 @@
 
 <img width="1114" alt="image" src="https://github.com/user-attachments/assets/184c738f-4992-4bee-bdac-293c68f1015f">
 
-- Social Authentication with [Clerk](https://clerk.com/)
+- Email/password and social authentication with [better-auth](https://better-auth.com/)
 
 <img width="1050" alt="image" src="https://github.com/user-attachments/assets/b2a6f570-1f59-4823-8f9a-7fdb1ef1e252">
 
@@ -42,7 +44,7 @@
 ### Dependencies
 
 ```sh
-npm i
+bun install
 ```
 
 ### Environment Variables
@@ -51,11 +53,14 @@ npm i
 cp .env.example .env
 ```
 
+Set `DATABASE_URL` and `BETTER_AUTH_SECRET` (`openssl rand -base64 32`). GitHub
+and Google sign-in show up once their client id and secret are set.
+
 ### Usage
 
 ```sh
-npx prisma db push
-npm run dev
+bunx prisma db push
+bun dev
 ```
 
 ## License

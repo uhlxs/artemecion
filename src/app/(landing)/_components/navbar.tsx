@@ -11,11 +11,11 @@ export const Navbar = () => {
         <Logo />
         <div className="flex w-full items-center justify-between space-x-4 md:w-auto">
           <ModeToggle />
-          <Button size="sm" variant="outline" asChild>
-            <Link href="/sign-in">Sign in</Link>
+          <Button size="sm" variant="outline" render={<Link href="/sign-in" />}>
+            Sign in
           </Button>
-          <Button size="sm" asChild>
-            <Link href="/sign-up">Get started</Link>
+          <Button size="sm" render={<Link href="/sign-up" />}>
+            Get started
           </Button>
         </div>
       </div>

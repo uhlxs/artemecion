@@ -1,8 +1,9 @@
-import { auth } from "@clerk/nextjs/server";
 import {
   createSafeActionClient,
   DEFAULT_SERVER_ERROR_MESSAGE,
 } from "next-safe-action";
+
+import { getSession } from "@/server/session";
 
 export const actionClient = createSafeActionClient({
   handleServerError(e) {
@@ -13,10 +14,10 @@ export const actionClient = createSafeActionClient({
 });
 
 export const authActionClient = actionClient.use(async ({ next }) => {
-  const { userId } = await auth();
-  if (!userId) {
+  const session = await getSession();
+  if (!session) {
     throw new Error("Unauthorized");
   }
 
-  return next({ ctx: { userId } });
+  return next({ ctx: { userId: session.user.id } });
 });

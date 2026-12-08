@@ -3,13 +3,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
 import { CalendarIcon } from "@radix-ui/react-icons";
-import { format } from "date-fns";
-import { toast } from "sonner";
+import { toast } from "@ui-sdk/react/toast";
+import { format, parseISO } from "date-fns";
 import { type z } from "zod";
 
 import { editBillAction } from "@/actions/edit-bill";
 import { EditBill } from "@/actions/edit-bill/schema";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
   Form,
@@ -78,11 +78,16 @@ export const EditBillForm = ({ prevValues }: EditBillFormProps) => {
           <FormField
             control={form.control}
             name="amount"
-            render={({ field }) => (
+            render={({ field: { value, ...rest } }) => (
               <FormItem className="w-full">
                 <FormLabel>Amount</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="" {...field} />
+                  <Input
+                    type="number"
+                    placeholder=""
+                    value={value as string}
+                    {...rest}
+                  />
                 </FormControl>
                 <FormDescription>
                   The amount of this specified bill
@@ -100,22 +105,19 @@ export const EditBillForm = ({ prevValues }: EditBillFormProps) => {
               <FormLabel>Bill Type</FormLabel>
               <FormControl>
                 <RadioGroup
+                  name={field.name}
                   onValueChange={field.onChange}
                   defaultValue={field.value}
                   className="flex flex-col space-y-1"
                 >
-                  <FormItem className="flex items-center space-y-0 space-x-3">
-                    <FormControl>
-                      <RadioGroupItem value="OneTime" />
-                    </FormControl>
-                    <FormLabel className="font-normal">One Time</FormLabel>
-                  </FormItem>
-                  <FormItem className="flex items-center space-y-0 space-x-3">
-                    <FormControl>
-                      <RadioGroupItem value="Recurring" />
-                    </FormControl>
-                    <FormLabel className="font-normal">Recurring</FormLabel>
-                  </FormItem>
+                  <label className="flex items-center gap-3 text-sm leading-none">
+                    <RadioGroupItem value="OneTime" />
+                    One Time
+                  </label>
+                  <label className="flex items-center gap-3 text-sm leading-none">
+                    <RadioGroupItem value="Recurring" />
+                    Recurring
+                  </label>
                 </RadioGroup>
               </FormControl>
               <FormMessage />
@@ -144,31 +146,42 @@ export const EditBillForm = ({ prevValues }: EditBillFormProps) => {
               <FormItem className="w-full">
                 <FormLabel>Bill Date</FormLabel>
                 <Popover>
-                  <PopoverTrigger asChild>
-                    <FormControl>
-                      <Button
-                        variant={"outline"}
-                        className={cn(
-                          "w-full pl-3 text-left font-normal",
-                          !field.value && "text-muted-foreground",
-                        )}
-                      >
-                        {field.value ? (
-                          format(field.value, "PPP")
-                        ) : (
-                          <span>Pick a date</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button>
-                    </FormControl>
+                  <PopoverTrigger
+                    aria-label={
+                      field.value
+                        ? `Bill date, ${format(field.value, "PPP")}`
+                        : "Bill date"
+                    }
+                    className={cn(
+                      buttonVariants({ variant: "outline" }),
+                      "w-full pl-3 text-left font-normal",
+                      !field.value && "text-muted-foreground",
+                    )}
+                  >
+                    {field.value ? (
+                      format(field.value, "PPP")
+                    ) : (
+                      <span>Pick a date</span>
+                    )}
+                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
+                  <PopoverContent
+                    aria-label="Bill date"
+                    className="w-auto p-0"
+                    align="start"
+                  >
                     <Calendar
-                      mode="single"
-                      selected={field.value}
-                      onSelect={field.onChange}
-                      disabled={(date) => date < new Date("1900-01-01")}
-                      autoFocus
+                      value={
+                        field.value ? format(field.value, "yyyy-MM-dd") : null
+                      }
+                      onValueChange={(value) =>
+                        field.onChange(
+                          typeof value === "string"
+                            ? parseISO(value)
+                            : undefined,
+                        )
+                      }
+                      min="1900-01-01"
                     />
                   </PopoverContent>
                 </Popover>

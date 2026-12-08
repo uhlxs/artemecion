@@ -1,9 +1,9 @@
 "use client";
 
-import { type BillItem } from "@prisma/client";
 import { type ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
 
+import type { BillItem } from "@/generated/prisma/client";
 import { DataTableColumnHeader } from "@/components/ui/data-table-column-header";
 
 import { DataTableRowActions } from "./data-table-row-actions";

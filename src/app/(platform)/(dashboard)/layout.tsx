@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { UserButton } from "@clerk/nextjs";
 
 import { Logo } from "@/components/logo";
 import { ModeToggle } from "@/components/mode-toggle";
@@ -13,6 +12,7 @@ import {
   NavbarSpacer,
 } from "@/components/ui/navbar";
 import { Separator } from "@/components/ui/separator";
+import { UserButton } from "@/components/user-button";
 import { cn } from "@/lib/utils";
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
@@ -23,24 +23,19 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
           <Logo />
           <NavbarDivider className="max-lg:hidden" />
           <NavbarSection className="max-lg:hidden">
-            <Button size="sm" variant="outline" asChild>
-              <Link href="/dashboard">Dashboard</Link>
+            <Button
+              size="sm"
+              variant="outline"
+              render={<Link href="/dashboard" />}
+            >
+              Dashboard
             </Button>
           </NavbarSection>
           <NavbarSpacer />
           <NavbarSection>
             <div className="flex w-full items-center justify-between space-x-4 md:w-auto">
               <ModeToggle />
-              <UserButton
-                appearance={{
-                  elements: {
-                    avatarBox: {
-                      height: 30,
-                      width: 30,
-                    },
-                  },
-                }}
-              />
+              <UserButton />
             </div>
           </NavbarSection>
         </Navbar>
@@ -54,8 +49,12 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
             </div>
           </Link>
           <Separator className="w-full" />
-          <Button size="sm" variant="outline" asChild>
-            <Link href="/dashboard">Dashboard</Link>
+          <Button
+            size="sm"
+            variant="outline"
+            render={<Link href="/dashboard" />}
+          >
+            Dashboard
           </Button>
         </div>
       }

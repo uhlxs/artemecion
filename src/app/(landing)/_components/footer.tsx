@@ -9,14 +9,18 @@ export const Footer = () => {
       <div className="mx-auto flex w-full items-center justify-between md:max-w-screen-2xl">
         <Logo />
         <div className="flex w-full items-center justify-between space-x-4 md:block md:w-auto">
-          <Button size="sm" variant="ghost" asChild>
-            <Link
-              href="https://github.com/alexisveryreal"
-              target="_blank"
-              rel="no refferer"
-            >
-              Created by Alexis Villarreal
-            </Link>
+          <Button
+            size="sm"
+            variant="ghost"
+            render={
+              <Link
+                href="https://github.com/alexisveryreal"
+                target="_blank"
+                rel="no refferer"
+              />
+            }
+          >
+            Created by Alexis Villarreal
           </Button>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 type OS = "Windows" | "MacOS" | "Linux" | "iOS" | "Android" | "Unknown";
 
@@ -15,12 +15,7 @@ const getOS = (): OS => {
   return "Unknown";
 };
 
-export const useOS = (): OS => {
-  const [os, setOS] = useState<OS>("Unknown");
+const subscribe = () => () => undefined;
 
-  useEffect(() => {
-    setOS(getOS());
-  }, []);
-
-  return os;
-};
+export const useOS = (): OS =>
+  useSyncExternalStore(subscribe, getOS, () => "Unknown");

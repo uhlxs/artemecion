@@ -2,7 +2,12 @@
 
 import type { ControllerProps, FieldPath, FieldValues } from "react-hook-form";
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@ui-sdk/react/field";
 import {
   Controller,
   FormProvider,
@@ -10,8 +15,7 @@ import {
   useFormState,
 } from "react-hook-form";
 
-import type * as LabelPrimitive from "@radix-ui/react-label";
-import { Label } from "@/components/ui/label";
+import type { WithClassName } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
 const Form = FormProvider;
@@ -23,8 +27,8 @@ type FormFieldContextValue<
   name: TName;
 };
 
-const FormFieldContext = React.createContext<FormFieldContextValue>(
-  {} as FormFieldContextValue,
+const FormFieldContext = React.createContext<FormFieldContextValue | null>(
+  null,
 );
 
 const FormField = <
@@ -42,115 +46,84 @@ const FormField = <
 
 const useFormField = () => {
   const fieldContext = React.useContext(FormFieldContext);
-  const itemContext = React.useContext(FormItemContext);
-  const { getFieldState } = useFormContext();
-  const formState = useFormState({ name: fieldContext.name });
-  const fieldState = getFieldState(fieldContext.name, formState);
 
   if (!fieldContext) {
     throw new Error("useFormField should be used within <FormField>");
   }
 
-  const { id } = itemContext;
+  const { getFieldState } = useFormContext();
+  const formState = useFormState({ name: fieldContext.name });
+  const fieldState = getFieldState(fieldContext.name, formState);
 
   return {
-    id,
     name: fieldContext.name,
-    formItemId: `${id}-form-item`,
-    formDescriptionId: `${id}-form-item-description`,
-    formMessageId: `${id}-form-item-message`,
     ...fieldState,
   };
 };
 
-type FormItemContextValue = {
-  id: string;
-};
-
-const FormItemContext = React.createContext<FormItemContextValue>(
-  {} as FormItemContextValue,
-);
-
-function FormItem({ className, ...props }: React.ComponentProps<"div">) {
-  const id = React.useId();
+// The ui-sdk Field ties its label, description and error to the control
+// inside it, so FormItem is the Field and react-hook-form drives `invalid`.
+function FormItem({ className, ...props }: WithClassName<typeof Field>) {
+  const { name, error } = useFormField();
 
   return (
-    <FormItemContext.Provider value={{ id }}>
-      <div
-        data-slot="form-item"
-        className={cn("grid gap-2", className)}
-        {...props}
-      />
-    </FormItemContext.Provider>
+    <Field
+      name={name}
+      invalid={!!error}
+      className={cn("grid gap-2", className)}
+      {...props}
+    />
   );
 }
 
-function FormLabel({
+function FormLabel({ className, ...props }: WithClassName<typeof FieldLabel>) {
+  return (
+    <FieldLabel
+      className={cn(
+        "data-invalid:text-destructive flex items-center gap-2 text-sm leading-none font-medium select-none data-disabled:pointer-events-none data-disabled:opacity-50",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function FormControl({ children }: { children: React.ReactNode }) {
+  return children;
+}
+
+function FormDescription({
   className,
   ...props
-}: React.ComponentProps<typeof LabelPrimitive.Root>) {
-  const { error, formItemId } = useFormField();
-
+}: WithClassName<typeof FieldDescription>) {
   return (
-    <Label
-      data-slot="form-label"
-      data-error={!!error}
-      className={cn("data-[error=true]:text-destructive", className)}
-      htmlFor={formItemId}
-      {...props}
-    />
-  );
-}
-
-function FormControl({ ...props }: React.ComponentProps<typeof Slot>) {
-  const { error, formItemId, formDescriptionId, formMessageId } =
-    useFormField();
-
-  return (
-    <Slot
-      data-slot="form-control"
-      id={formItemId}
-      aria-describedby={
-        !error
-          ? `${formDescriptionId}`
-          : `${formDescriptionId} ${formMessageId}`
-      }
-      aria-invalid={!!error}
-      {...props}
-    />
-  );
-}
-
-function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
-  const { formDescriptionId } = useFormField();
-
-  return (
-    <p
-      data-slot="form-description"
-      id={formDescriptionId}
+    <FieldDescription
       className={cn("text-muted-foreground text-sm", className)}
       {...props}
     />
   );
 }
 
-function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
-  const { error, formMessageId } = useFormField();
-  const body = error ? String(error?.message ?? "") : props.children;
+function FormMessage({
+  className,
+  children,
+  ...props
+}: WithClassName<typeof FieldError>) {
+  const { error } = useFormField();
+  const body = error ? String(error.message ?? "") : children;
 
   if (!body) {
     return null;
   }
 
   return (
-    <p
-      data-slot="form-message"
-      id={formMessageId}
+    <FieldError
+      match
       className={cn("text-destructive text-sm", className)}
       {...props}
     >
       {body}
-    </p>
+    </FieldError>
   );
 }
 

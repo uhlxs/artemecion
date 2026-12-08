@@ -2,8 +2,13 @@
 
 import { HamburgerMenuIcon } from "@radix-ui/react-icons";
 
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 interface StackedLayoutProps {
   navbar: React.ReactNode;
@@ -14,23 +19,21 @@ interface StackedLayoutProps {
 const StackedLayout = ({ children, navbar, sidebar }: StackedLayoutProps) => {
   return (
     <div className="relative isolate flex min-h-svh w-full flex-col">
-      <Sheet>
+      <Sheet side="left">
         <header className="flex items-center px-4">
           <div className="py-2.5 lg:hidden">
-            <SheetTrigger asChild>
-              <Button
-                variant="outline"
-                aria-label="Open navigation"
-                size="icon"
-              >
-                <HamburgerMenuIcon className="h-4 w-4" />
-              </Button>
+            <SheetTrigger
+              aria-label="Open navigation"
+              className={buttonVariants({ variant: "outline", size: "icon" })}
+            >
+              <HamburgerMenuIcon className="h-4 w-4" />
             </SheetTrigger>
           </div>
           <div className="min-w-0 flex-1">{navbar}</div>
         </header>
 
-        <SheetContent side="left" className="lg:hidden">
+        <SheetContent className="lg:hidden">
+          <SheetTitle className="sr-only">Navigation</SheetTitle>
           {sidebar}
         </SheetContent>
       </Sheet>

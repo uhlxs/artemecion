@@ -1,25 +1,25 @@
 import Link from "next/link";
-import { auth } from "@clerk/nextjs/server";
-import { type BillItem } from "@prisma/client";
 import { PlusIcon } from "@radix-ui/react-icons";
 
+import type { BillItem } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { Separator } from "@/components/ui/separator";
 import { db } from "@/server/db";
+import { getSession } from "@/server/session";
 
 import { columns } from "./columns";
 
 const getData = async (): Promise<BillItem[]> => {
-  const { userId } = await auth();
+  const session = await getSession();
 
-  if (!userId) {
+  if (!session) {
     return [];
   }
 
   const data = await db.billItem.findMany({
     where: {
-      userId,
+      userId: session.user.id,
     },
   });
 
@@ -35,10 +35,8 @@ const DashboardPage = async () => {
         <h2 className="scroll-m-20 pb-2 text-3xl font-semibold tracking-tight first:mt-0">
           Dashboard
         </h2>
-        <Button asChild>
-          <Link href="/create-bill">
-            <PlusIcon className="mr-2 h-4 w-4" /> Add New Bill
-          </Link>
+        <Button render={<Link href="/create-bill" />}>
+          <PlusIcon className="mr-2 h-4 w-4" /> Add New Bill
         </Button>
       </div>
       <Separator className="w-full" />
